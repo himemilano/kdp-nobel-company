@@ -2,6 +2,9 @@ name: 📚 KDP Novel Autonomous Operation (One-Shot)
 
 on:
   workflow_dispatch:
+  schedule:
+    # 土曜 10:00 JST（= 土曜 01:00 UTC）に自動実行。第2巻の執筆枠。
+    - cron: '0 1 * * 6'
 
 concurrency:
   group: kdp-novel-pipeline
