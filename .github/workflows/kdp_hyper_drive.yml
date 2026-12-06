@@ -3,8 +3,9 @@ name: 📚 KDP Novel Autonomous Operation (One-Shot)
 on:
   workflow_dispatch:
   schedule:
-    # 土曜 10:00 JST（= 土曜 01:00 UTC）に自動実行。第2巻の執筆枠。
-    - cron: '0 1 * * 6'
+    # 土曜 13:00 JST（= 土曜 04:00 UTC）に自動実行。第2巻の執筆枠。
+    # 2026-12-06 変更: 10:00 → 13:00。日本時間の午後は米国が深夜でGeminiの混雑（503）が弱い時間帯。
+    - cron: '0 4 * * 6'
 
 concurrency:
   group: kdp-novel-pipeline
@@ -38,7 +39,22 @@ jobs:
       run: |
         # 整理したフォルダ（channels/kdp_novel）に移動してから実行する
         cd channels/kdp_novel
-        python main.py
+        # 🔁 リトライ（2026-12-06 追加）: 503混雑などで失敗したら5分待って再実行。
+        # 初回＋リトライ3回＝最大4試行（1章≒5回換算で無料枠1日20回に収まる設計）。
+        for i in 1 2 3 4; do
+          echo "▶️ 試行 $i/4"
+          if python main.py; then
+            echo "✅ 執筆が完了しました"
+            break
+          fi
+          if [ "$i" -lt 4 ]; then
+            echo "⚠️ 失敗しました。300秒待機して再試行します"
+            sleep 300
+          else
+            echo "🚨 全ての試行が失敗しました"
+            exit 1
+          fi
+        done
 
     - name: Commit and Push Progress
       run: |
