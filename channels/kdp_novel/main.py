@@ -23,8 +23,13 @@ def get_next_chapter_number():
     return max(nums) + 1 if nums else 1
 
 def is_pass(review):
-    # 最後に出た判定を採用する。レビュー取得失敗時の注記文には判定が
-    # 含まれないため、その場合はPASS扱いにして保存を優先する
+    # 最後に出た判定を採用する。判定行が無いレビューは、編集長が
+    # 合否を出していないためREVISE扱いにして書き直し・再審査に回す。
+    # ただしレビュー取得失敗時の注記文だけは、本文保存を優先してPASS扱い
+    if "取得できませんでした" in review:
+        return True
+    if "【判定】PASS" not in review and "【判定】REVISE" not in review:
+        return False
     return review.rfind("【判定】REVISE") <= review.rfind("【判定】PASS")
 
 def main():
@@ -59,9 +64,9 @@ def main():
 
     plot_agent = PlotDesignerAgent()
     writer_agent = NovelWriterAgent()
-    editor_agent = ChiefEditorAgent()
+        editor_agent = ChiefEditorAgent()
     compliance_agent = LegalComplianceCheckerAgent()
-    
+
     print("✍️ [Plot Designer] プロットを設計中（観察ループ排除・血筋活性化）...")
     plot_blueprint = plot_agent.design_plot(chapter_num, f"{context_logs}\n\n[Base Blueprint Context]\n{blueprint_context}")
     if not plot_blueprint:
