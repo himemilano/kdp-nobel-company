@@ -64,7 +64,7 @@ def main():
 
     plot_agent = PlotDesignerAgent()
     writer_agent = NovelWriterAgent()
-        editor_agent = ChiefEditorAgent()
+    editor_agent = ChiefEditorAgent()
     compliance_agent = LegalComplianceCheckerAgent()
 
     print("✍️ [Plot Designer] プロットを設計中（観察ループ排除・血筋活性化）...")
